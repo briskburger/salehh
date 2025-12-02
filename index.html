@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Installments Manager — إدارة الأقساط</title>
+<style>
+:root{
+  --bg:#1e1e2f;
+  --card:#ffffff;
+  --muted:#a1a1aa;
+  --accent:#6C8CD5;
+  --accent-2:#9FB3E5;
+  --success:#34C759;
+  --danger:#FF6B6B;
+  --warning:#FFA500;
+  --radius:14px;
+  --shadow:0 6px 18px rgba(0,0,0,0.15);
+  --font-sans:"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;font-family:var(--font-sans);}
+body{
+  background:var(--bg);
+  color:#fff;
+  padding:28px;
+}
+.app{
+  max-width:1100px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1fr 380px;
+  gap:22px;
+  align-items:start;
+}
+header{
+  grid-column:1/-1;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:6px;
+}
+.brand{
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+.logo{
+  width:56px;height:56px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:flex;align-items:center;justify-content:center;color:white;font-weight:700;
+  box-shadow: var(--shadow);
+  font-size:20px;
+}
+h1{margin:0;font-size:18px;}
+p.lead{margin:0;color:var(--muted);font-size:13px;}
+.controls{display:flex;gap:8px;align-items:center;}
+.btn{
+  background:var(--card);
+  border:0;padding:10px 12px;border-radius:10px;
+  box-shadow: var(--shadow);
+  cursor:pointer;font-weight:600;color:#1e1e2f;
+}
+.btn.primary{background:linear-gradient(180deg,var(--accent),var(--accent-2));color:white;}
+.btn.ghost{background:transparent;box-shadow:none;border:1px solid rgba(255,255,255,0.2);}
+.btn.warn{background:linear-gradient(180deg,#FFB46D,#FF8E4B);color:white;}
+.btn.danger{background:var(--danger);color:white;}
+.icon{opacity:0.86;margin-right:8px;}
+.small{padding:8px 10px;border-radius:8px;font-size:14px;}
+.toggle{
+  display:flex;gap:6px;align-items:center;background:var(--card);padding:6px;border-radius:999px;box-shadow:var(--shadow)
+}
+.main{
+  background:transparent;
+}
+.searchBar{
+  display:flex;gap:10px;align-items:center;margin-bottom:14px;
+}
+.searchBar input{
+  flex:1;padding:12px 14px;border-radius:12px;border:0;box-shadow:var(--shadow);
+  outline:none;font-size:14px;background:#fff;color:#1e1e2f;
+}
+.clients{
+  display:grid;
+  grid-template-columns: repeat(auto-fill,minmax(240px,1fr));
+  gap:12px;
+}
+.card{
+  background:var(--card);
+  border-radius:12px;padding:12px;box-shadow:var(--shadow);
+  transition:transform .18s ease, box-shadow .18s ease;
+  cursor:pointer;overflow:hidden;color:#1e1e2f;
+  position:relative;
+}
+.card:hover{transform:translateY(-6px);box-shadow: 0 12px 28px rgba(0,0,0,0.2);}
+.card h3{margin:0;font-size:15px;}
+.card .sub{color:var(--muted);font-size:13px;margin-top:6px;}
+.pill{display:inline-block;padding:6px 8px;border-radius:10px;font-weight:600;font-size:13px;}
+
+.statRow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.stat{background:linear-gradient(180deg,#f9f9f9,#eef0ff);padding:8px;border-radius:10px;font-size:13px;color:#1e1e2f;flex:1;min-width:110px}
+
+.side{position:sticky;top:28px;}
+.panel{
+  background:var(--card);padding:14px;border-radius:12px;box-shadow:var(--shadow);color:#1e1e2f;
+}
+form .row{display:flex;gap:8px;margin-bottom:10px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px;}
+input[type="text"], input[type="number"], input[type="date"], select, textarea{
+  width:100%;padding:10px;border-radius:10px;border:0;background:#fbfdff;box-shadow:inset 0 1px 0 rgba(0,0,0,0.05);outline:none;font-size:14px;color:#1e1e2f;
+}
+textarea{min-height:80px;resize:vertical;padding-top:8px}
+
+.center{display:flex;align-items:center;justify-content:center}
+.muted{color:var(--muted);font-size:13px}
+
+.modal{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(180deg,rgba(4,10,25,0.6),rgba(4,10,25,0.8));
+  z-index:100;
+}
+.modal.show{display:flex}
+.modal .box{
+  width:920px;max-width:98%;border-radius:12px;padding:16px;background:var(--card);box-shadow:var(--shadow);
+  display:grid;grid-template-columns:1fr 320px;gap:12px;color:#1e1e2f;
+}
+.payments{max-height:320px;overflow:auto;margin-top:8px}
+.paymentItem{padding:10px;border-radius:10px;margin-bottom:8px;background:#fbfdff;border:1px solid rgba(0,0,0,0.05);display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#1e1e2f}
+.successDot{
+  width:12px;height:12px;border-radius:50%;background:#34C759;position:absolute;top:12px;right:12px;
+}
+
+@media (max-width:980px){
+  .app{grid-template-columns:1fr; padding:18px}
+  .modal .box{grid-template-columns:1fr;}
+  .side{position:relative;top:auto}
+}
+</style>
+</head>
+<body>
+<div class="app" id="appRoot">
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden>ق</div>
+    <div>
+      <h1 id="title">نظام إدارة الأقساط</h1>
+      <p class="lead" id="subtitle">برنامج محلي بسيط لحفظ وتسجيل أقساط العملاء</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="toggle" role="toolbar" aria-label="Language toggle">
+      <button class="btn small" id="langEn">EN</button>
+      <button class="btn small" id="langAr">عربي</button>
+    </div>
+    <button class="btn" id="exportBtn" title="Export / نسخ احتياطي">Export</button>
+    <button class="btn" id="importBtn" title="Import / استيراد">Import</button>
+    <button class="btn primary" id="addBtn">+ <span id="addText">إضافة عميل</span></button>
+  </div>
+</header>
+
+<main class="main">
+  <div class="searchBar">
+    <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الهاتف">
+    <div class="mutedSmall" id="stats">0 عميل</div>
+  </div>
+  <div class="clients" id="clientsList" aria-live="polite"></div>
+</main>
+
+<aside class="side">
+  <div class="panel" id="addPanel">
+    <h3 id="panelTitle">إضافة عميل</h3>
+    <form id="clientForm">
+      <div class="row"><div style="flex:1">
+        <label>الاسم</label>
+        <input type="text" id="inpName" required placeholder="مثال: أحمد">
+      </div></div>
+
+      <div class="row"><div style="flex:1">
+        <label>رقم الهاتف</label>
+        <input type="text" id="inpPhone" placeholder="0123456789">
+      </div></div>
+
+      <div class="row">
+        <div style="flex:1">
+          <label>المبلغ الكلي</label>
+          <input type="number" id="inpTotal" placeholder="1000" min="0" step="0.01" required>
+        </div>
+        <div style="width:120px">
+          <label>الدفعة الشهرية</label>
+          <input type="number" id="inpMonthly" placeholder="100" min="0" step="0.01" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div style="flex:1">
+          <label>العائد (اختياري)</label>
+          <input type="number" id="inpInterest" placeholder="0" min="0" step="0.01">
+        </div>
+        <div style="width:140px">
+          <label>تاريخ البداية</label>
+          <input type="date" id="inpStart">
+        </div>
+      </div>
+
+      <div class="row">
+        <div style="flex:1">
+          <label>ملاحظات</label>
+          <textarea id="inpNotes" placeholder="اختياري"></textarea>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button type="submit" class="btn primary" id="saveBtn">حفظ</button>
+        <button type="button" class="btn ghost" id="clearForm">تفريغ</button>
+      </div>
+    </form>
+  </div>
+</aside>
+</div>
+
+<!-- Modal detail -->
+<div class="modal" id="modal">
+  <div class="box">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h2 id="detailName">اسم العميل</h2>
+          <div class="mutedSmall" id="detailPhone">رقم الهاتف</div>
+        </div>
+        <div>
+          <div class="mutedSmall">المتبقي</div>
+          <div style="font-weight:700;font-size:18px" id="detailRemaining">0</div>
+        </div>
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid rgba(0,0,0,0.1)">
+
+      <div class="statRow">
+        <div class="stat">المبلغ الكلي: <span id="detailTotal">0</span></div>
+        <div class="stat">الدفعة الشهرية: <span id="detailMonthly">0</span></div>
+        <div class="stat">العائد: <span id="detailInterest">0</span></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>ملاحظات</label>
+        <div id="detailNotes" style="background:#fbfdff;padding:10px;border-radius:8px;margin-top:6px;color:#1e1e2f"></div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:8px;align-items:center">
+        <button class="btn primary" id="recordPaymentBtn">تسجيل دفعة</button>
+        <button class="btn" id="editClientBtn">تعديل</button>
+        <button class="btn danger" id="deleteClientBtn">حذف</button>
+        <div class="spacer"></div>
+        <button class="btn" id="closeModal">إغلاق</button>
+      </div>
+
+      <h4 style="margin-top:12px">سجل الدفعات</h4>
+      <div class="payments" id="paymentsList"></div>
+
+      <!-- Quick Payment inside modal -->
+      <div style="margin-top:12px">
+        <h4>تسجيل سريع</h4>
+        <input type="number" id="quickAmount" placeholder="المبلغ" min="0" step="0.01">
+        <select id="quickMethod" style="margin-top:6px">
+          <option value="cash">نقدي</option>
+          <option value="transfer">حوالة</option>
+          <option value="other">أخرى</option>
+        </select>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button class="btn primary" id="submitPayment">حفظ الدفع</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY='installments_clients_v3';
+let clients=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+let selectedClientId=null;
+
+const clientsList = document.getElementById('clientsList');
+const clientForm = document.getElementById('clientForm');
+const inpName = document.getElementById('inpName');
+const inpPhone = document.getElementById('inpPhone');
+const inpTotal = document.getElementById('inpTotal');
+const inpMonthly = document.getElementById('inpMonthly');
+const inpInterest = document.getElementById('inpInterest');
+const inpStart = document.getElementById('inpStart');
+const inpNotes = document.getElementById('inpNotes');
+
+const modal = document.getElementById('modal');
+const detailName = document.getElementById('detailName');
+const detailPhone = document.getElementById('detailPhone');
+const detailRemaining = document.getElementById('detailRemaining');
+const detailTotal = document.getElementById('detailTotal');
+const detailMonthly = document.getElementById('detailMonthly');
+const detailInterest = document.getElementById('detailInterest');
+const detailNotes = document.getElementById('detailNotes');
+const paymentsList = document.getElementById('paymentsList');
+const quickAmount = document.getElementById('quickAmount');
+const quickMethod = document.getElementById('quickMethod');
+
+function saveClients(){localStorage.setItem(STORAGE_KEY,JSON.stringify(clients));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function addDays(date,days){const d=new Date(date||Date.now());d.setDate(d.getDate()+Number(days));return d;}
+function formatDate(d){return d?new Date(d).toLocaleDateString('ar-EG'):'--';}
+
+function renderClientsList(){
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+  clientsList.innerHTML='';
+  let filtered = clients.filter(c => c.name.toLowerCase().includes(searchTerm) || (c.phone||'').includes(searchTerm));
+  if(filtered.length===0){clientsList.innerHTML='<div class="center mutedSmall">لا يوجد عملاء بعد</div>';return;}
+  filtered.forEach(c=>{
+    const card=document.createElement('div');
+    card.className='card';
+    card.dataset.id=c.id;
+    const remaining = Number(c.remaining||0).toFixed(2);
+
+    let color = '#34C759'; // افتراضي أخضر
+    if(c.nextDueDate){
+      const today = new Date();
+      const due = new Date(c.nextDueDate);
+      const diffDays = Math.ceil((due - today)/(1000*60*60*24));
+      if(diffDays<=1) color='#FF6B6B'; // أحمر
+      else if(diffDays<=10) color='#FFA500'; // برتقالي
+    }
+
+    const next = c.nextDueDate ? formatDate(c.nextDueDate) : '--';
+    card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:start">
+      <div><h3>${c.name||'—'}</h3><div class="sub">${c.phone||'—'}</div></div>
+      <div><div class="pill" style="background:${color}">${remaining}</div><div class="mutedSmall" style="margin-top:6px">${next}</div></div>
+      </div>`;
+    if(Number(remaining)===0){const dot=document.createElement('div');dot.className='successDot';card.appendChild(dot);}
+    card.addEventListener('click',()=>openDetail(c.id));
+    clientsList.appendChild(card);
+  });
+  document.getElementById('stats').textContent = `${filtered.length} عميل`;
+}
+
+function resetForm(){clientForm.dataset.editId='';inpName.value='';inpPhone.value='';inpTotal.value='';inpMonthly.value='';inpInterest.value='';inpNotes.value='';inpStart.value='';}
+
+clientForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const editId = clientForm.dataset.editId;
+  const name = inpName.value.trim();
+  const phone = inpPhone.value.trim();
+  const total = parseFloat(inpTotal.value)||0;
+  const monthly = parseFloat(inpMonthly.value)||0;
+  const interest = parseFloat(inpInterest.value)||0;
+  const notes = inpNotes.value.trim();
+  const start = inpStart.value ? new Date(inpStart.value) : new Date();
+
+  if(!name){alert('اكتب الاسم');return;}
+
+  if(editId){
+    const idx=clients.findIndex(x=>x.id===editId);
+    if(idx>-1){
+      clients[idx].name=name;
+      clients[idx].phone=phone;
+      clients[idx].total=total;
+      clients[idx].monthly=monthly;
+      clients[idx].interest=interest;
+      clients[idx].notes=notes;
+      if(!clients[idx].nextDueDate) clients[idx].nextDueDate=start;
+      saveClients();
+    }
+  }else{
+    clients.push({
+      id:uid(),
+      name,phone,total,monthly,interest,notes,
+      remaining:total,
+      startDate:start,
+      nextDueDate:start,
+      payments:[]
+    });
+    saveClients();
+  }
+  resetForm();renderClientsList();
+});
+
+function openDetail(id){
+  selectedClientId=id;
+  const c = clients.find(x=>x.id===id);
+  if(!c) return;
+  detailName.textContent=c.name||'—';
+  detailPhone.textContent=c.phone||'—';
+  detailRemaining.textContent=(c.remaining||0).toFixed(2);
+  detailTotal.textContent=(c.total||0).toFixed(2);
+  detailMonthly.textContent=(c.monthly||0).toFixed(2);
+  detailInterest.textContent=(c.interest||0).toFixed(2);
+  detailNotes.textContent=c.notes||'';
+  paymentsList.innerHTML='';
+  if(c.payments && c.payments.length>0){
+    c.payments.forEach(p=>{
+      const div=document.createElement('div');
+      div.className='paymentItem';
+      div.textContent=`${p.date} — ${p.amount.toFixed(2)} — ${p.method}`;
+      paymentsList.appendChild(div);
+    });
+  }else{paymentsList.innerHTML='<div class="mutedSmall center">لا يوجد دفعات بعد</div>';}
+  modal.classList.add('show');
+}
+
+document.getElementById('closeModal').addEventListener('click',()=>{modal.classList.remove('show');selectedClientId=null;});
+document.getElementById('deleteClientBtn').addEventListener('click',()=>{
+  if(!selectedClientId) return;
+  if(confirm('هل أنت متأكد من حذف هذا العميل؟')){
+    clients=clients.filter(x=>x.id!==selectedClientId);
+    saveClients();
+    renderClientsList();
+    modal.classList.remove('show');
+    selectedClientId=null;
+  }
+});
+
+document.getElementById('editClientBtn').addEventListener('click',()=>{
+  if(!selectedClientId) return;
+  const c = clients.find(x=>x.id===selectedClientId);
+  if(!c) return;
+  clientForm.dataset.editId=c.id;
+  inpName.value=c.name||'';
+  inpPhone.value=c.phone||'';
+  inpTotal.value=c.total||'';
+  inpMonthly.value=c.monthly||'';
+  inpInterest.value=c.interest||'';
+  inpNotes.value=c.notes||'';
+  inpStart.value = c.startDate ? new Date(c.startDate).toISOString().slice(0,10) : '';
+  modal.classList.remove('show');
+});
+
+document.getElementById('submitPayment').addEventListener('click',()=>{
+  if(!selectedClientId) return;
+  const c = clients.find(x=>x.id===selectedClientId);
+  if(!c) return;
+  const amount = parseFloat(quickAmount.value)||0;
+  const method = quickMethod.value||'cash';
+  if(amount<=0){alert('ادخل مبلغ صحيح');return;}
+  const today = new Date();
+  c.payments.push({amount,date:formatDate(today),method});
+  c.remaining = Math.max(0, (c.remaining||0)-amount);
+
+  // تحديث التاريخ: كل دفعة تحافظ على الدورة الشهرية الأصلية
+  if(c.nextDueDate){
+    let next = new Date(c.nextDueDate);
+    const originalDay = next.getDate();
+    const nextMonth = next.getMonth() + 1;
+    next.setMonth(next.getMonth()+1);
+    next.setDate(originalDay); // حافظ على اليوم نفسه
+    c.nextDueDate = next;
+  }else{
+    c.nextDueDate = addDays(today,30);
+  }
+
+  saveClients();
+  openDetail(c.id);
+  renderClientsList();
+  quickAmount.value='';quickMethod.value='cash';
+});
+
+document.getElementById('addBtn').addEventListener('click',()=>{resetForm();});
+document.getElementById('clearForm').addEventListener('click',()=>{resetForm();});
+document.getElementById('searchInput').addEventListener('input',()=>{renderClientsList();});
+
+renderClientsList();
+</script>
+</body>
+</html>
